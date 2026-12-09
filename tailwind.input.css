@@ -7,3 +7,9 @@
 
 @source "./index.html";
 @source "./script.js";
+
+/* Свои ширины экрана, как в styles.css: desk — от 900 px, wide — от 1121 px. */
+@theme {
+  --breakpoint-desk: 56.25rem;
+  --breakpoint-wide: 70.0625rem;
+}
