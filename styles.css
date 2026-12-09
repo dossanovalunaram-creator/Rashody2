@@ -11,7 +11,6 @@
 }
 
 body {
-  min-width: 320px;
   margin: 0;
   background:
     radial-gradient(circle at top left, rgba(46, 125, 104, 0.12), transparent 28rem),
@@ -499,68 +498,7 @@ select[aria-invalid="true"] {
   margin-top: 28px;
 }
 
-@media (min-width: 900px) {
-  .page {
-    width: min(100% - 48px, 1180px);
-  }
-
-  .desktop-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(340px, 0.48fr);
-    grid-template-rows: auto auto;
-    gap: 28px 32px;
-    align-items: start;
-  }
-
-  .desktop-layout__main {
-    min-width: 0;
-  }
-
-  .desktop-layout__main:not(.desktop-layout__main--continuation) {
-    grid-column: 1;
-    grid-row: 1;
-    z-index: 1;
-  }
-
-  .desktop-layout__main--continuation {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .desktop-layout__sidebar {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .desktop-layout__sidebar .form-grid,
-  .desktop-layout__sidebar .budget-grid,
-  .desktop-layout__sidebar .budget-settings__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .desktop-layout__sidebar .field--wide {
-    grid-column: auto;
-  }
-
-  .desktop-layout__sidebar .budget-section,
-  .desktop-layout__main--continuation .category-analytics {
-    margin-top: 0;
-  }
-
-  .overview {
-    margin-bottom: 0;
-  }
-}
-
-@media (min-width: 900px) and (max-width: 1120px) {
-  .overview {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .overview-card--balance {
-    grid-column: 1 / -1;
-  }
-}
+/* Две колонки, места блоков и ширины от 768 px задаются классами Tailwind в index.html. */
 
 .budget-header {
   display: flex;
@@ -961,10 +899,6 @@ select[aria-invalid="true"] {
 }
 
 @media (max-width: 700px) {
-  .overview {
-    grid-template-columns: 1fr;
-  }
-
   .category-analytics__list {
     grid-template-columns: 1fr;
   }
@@ -1676,19 +1610,6 @@ select[aria-invalid="true"] {
     padding: 19px;
   }
 
-  .overview {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .overview-card {
-    padding: 17px 19px;
-  }
-
-  .overview-card__amount {
-    font-size: 1.45rem;
-  }
-
   .form-grid {
     grid-template-columns: 1fr;
     gap: 4px;
@@ -1704,15 +1625,6 @@ select[aria-invalid="true"] {
 
   .field--wide {
     grid-column: auto;
-  }
-
-  .list-header {
-    display: block;
-  }
-
-  .period-filter {
-    justify-content: flex-start;
-    margin-top: 12px;
   }
 }
 
