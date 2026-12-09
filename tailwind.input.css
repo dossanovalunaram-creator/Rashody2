@@ -13,3 +13,8 @@
   --breakpoint-desk: 56.25rem;
   --breakpoint-wide: 70.0625rem;
 }
+
+/* Элементы, которые создаёт script.js (классы в разметке задать нельзя). */
+.goal-item__actions {
+  @apply grid gap-2.5 sm:grid-cols-2;
+}
