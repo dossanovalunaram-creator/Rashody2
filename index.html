@@ -17,9 +17,9 @@
         <p class="subtitle">Добавляйте траты — данные останутся только на этом устройстве.</p>
       </header>
 
-      <div class="desktop-layout md:grid md:grid-cols-[minmax(0,1fr)_minmax(280px,0.62fr)] desk:grid-cols-[minmax(0,1fr)_minmax(340px,0.48fr)] md:grid-rows-[auto_auto] md:items-start md:gap-x-6 md:gap-y-7 desk:gap-x-8">
-        <div class="desktop-layout__main md:col-start-1 md:row-start-1 md:z-1">
-      <section class="overview max-md:grid-cols-1 max-md:gap-2.5 md:mb-0 md:grid-cols-2 wide:grid-cols-3" aria-label="Главные показатели текущего месяца">
+      <div class="desktop-layout max-md:flex max-md:flex-col max-md:gap-7 md:grid md:grid-cols-[minmax(0,1fr)_minmax(280px,0.62fr)] desk:grid-cols-[minmax(0,1fr)_minmax(340px,0.48fr)] md:grid-rows-[auto_auto] md:items-start md:gap-x-6 md:gap-y-7 desk:gap-x-8">
+        <div class="desktop-layout__main max-md:contents md:col-start-1 md:row-start-1 md:z-1">
+      <section class="overview max-md:order-1 max-md:mb-0 max-md:grid-cols-1 max-md:gap-2.5 md:mb-0 md:grid-cols-2 wide:grid-cols-3" aria-label="Главные показатели текущего месяца">
         <article class="overview-card overview-card--spent card max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:px-4 max-md:py-3">
           <p class="overview-card__label">Потрачено</p>
           <p class="overview-card__amount max-md:ml-auto max-md:max-w-full max-md:mt-0 max-md:text-right max-md:text-[1.3rem] max-md:[overflow-wrap:anywhere]"><span id="month-total">0,00</span> ₸</p>
@@ -40,9 +40,9 @@
       </section>
         </div>
 
-        <aside class="desktop-layout__sidebar md:col-start-2 md:row-start-1 md:row-span-2" aria-label="Добавление траты и настройка лимитов">
+        <aside class="desktop-layout__sidebar max-md:contents md:col-start-2 md:row-start-1 md:row-span-2" aria-label="Добавление траты и настройка лимитов">
 
-      <section class="card expense-form-card" aria-labelledby="form-title">
+      <section class="card expense-form-card max-md:order-3" aria-labelledby="form-title">
         <h2 id="form-title">Новая трата</h2>
 
         <form id="expense-form" novalidate>
@@ -102,7 +102,7 @@
         </form>
       </section>
 
-      <section class="card budget-section md:mt-0" aria-labelledby="budget-title">
+      <section class="card budget-section max-md:order-4 max-md:mt-0 md:mt-0" aria-labelledby="budget-title">
         <div class="budget-header md:max-desk:block">
           <div>
             <h2 id="budget-title">Бюджет месяца</h2>
@@ -221,8 +221,8 @@
 
         </aside>
 
-        <div class="desktop-layout__main desktop-layout__main--continuation md:col-start-1 md:row-start-2">
-      <section class="card category-analytics md:mt-0" aria-labelledby="category-analytics-title">
+        <div class="desktop-layout__main desktop-layout__main--continuation max-md:contents md:col-start-1 md:row-start-2">
+      <section class="card category-analytics max-md:order-5 max-md:mt-0 md:mt-0" aria-labelledby="category-analytics-title">
         <h2 id="category-analytics-title">Расходы по категориям</h2>
         <p class="category-analytics__hint">Текущий месяц</p>
         <p class="category-analytics__empty" id="category-analytics-empty">В этом месяце трат пока нет.</p>
@@ -282,7 +282,7 @@
         </div>
       </section>
 
-      <section class="card monthly-report" aria-labelledby="monthly-report-title">
+      <section class="card monthly-report max-md:order-6 max-md:mt-0" aria-labelledby="monthly-report-title">
         <div class="monthly-report__header">
           <div>
             <p class="monthly-report__eyebrow">Текущий месяц</p>
@@ -316,7 +316,7 @@
         </div>
       </section>
 
-      <section class="card goals" aria-labelledby="goals-title">
+      <section class="card goals max-md:order-7 max-md:mt-0" aria-labelledby="goals-title">
         <p class="goals__eyebrow">Накопления</p>
         <h2 id="goals-title">Цели и накопления</h2>
 
@@ -372,15 +372,15 @@
         <p class="goals__empty" id="goal-empty">Целей пока нет. Создайте первую.</p>
       </section>
 
-      <section class="expenses-section" aria-labelledby="expenses-title">
-        <div class="list-header">
+      <section class="expenses-section max-md:order-2 max-md:mt-0" aria-labelledby="expenses-title">
+        <div class="list-header items-center max-md:mt-0 max-desk:block">
           <h2 id="expenses-title">Список трат</h2>
-          <div class="period-filter" aria-label="Показать траты за период">
-            <button class="filter-button is-active" type="button" data-period="all" aria-pressed="true">Все</button>
-            <button class="filter-button" type="button" data-period="day" aria-pressed="false">Сегодня</button>
-            <button class="filter-button" type="button" data-period="7days" aria-pressed="false">7 дней</button>
-            <button class="filter-button" type="button" data-period="14days" aria-pressed="false">14 дней</button>
-            <button class="filter-button" type="button" data-period="month" aria-pressed="false">Месяц</button>
+          <div class="period-filter max-desk:mt-3 max-desk:justify-start max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1" aria-label="Показать траты за период">
+            <button class="shrink-0 filter-button is-active" type="button" data-period="all" aria-pressed="true">Все</button>
+            <button class="shrink-0 filter-button" type="button" data-period="day" aria-pressed="false">Сегодня</button>
+            <button class="shrink-0 filter-button" type="button" data-period="7days" aria-pressed="false">7 дней</button>
+            <button class="shrink-0 filter-button" type="button" data-period="14days" aria-pressed="false">14 дней</button>
+            <button class="shrink-0 filter-button" type="button" data-period="month" aria-pressed="false">Месяц</button>
           </div>
         </div>
 

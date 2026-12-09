@@ -18,3 +18,28 @@
 .goal-item__actions {
   @apply grid gap-2.5 sm:grid-cols-2;
 }
+
+/* Трата в списке на планшете и компьютере — одна строка:
+   категория и дата слева, сумма и «Удалить» справа. */
+.expense-item {
+  @apply md:grid-cols-[minmax(8rem,1fr)_auto_auto] md:items-center;
+}
+.expense-item__amount {
+  @apply md:col-start-2 md:row-span-2 md:row-start-1 md:whitespace-normal md:text-right;
+}
+.expense-item__delete {
+  @apply md:col-start-3 md:row-span-2 md:row-start-1;
+}
+
+/* Подписи не мельче 13 px. */
+.eyebrow,
+.overview-card__note,
+.field small,
+.field-error,
+.budget-progress__label,
+.category-analytics__percent,
+.category-analytics__progress-label,
+.monthly-report__eyebrow,
+.goals__eyebrow {
+  @apply text-[0.8125rem];
+}
