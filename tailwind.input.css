@@ -1,0 +1,9 @@
+/* Исходник для Tailwind CLI. Собранный файл — tailwind.css.
+   Сборка: tools\tailwindcss.exe -i tailwind.input.css -o tailwind.css --minify
+   Базовый сброс стилей (preflight) не подключаем, чтобы не сломать styles.css.
+   important: классы Tailwind сильнее правил из styles.css. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) important source(none);
+
+@source "./index.html";
+@source "./script.js";

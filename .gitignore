@@ -1,2 +1,5 @@
 # Профили браузера Edge для тестов — не коммитить
 .edge*/
+
+# Программа Tailwind CLI (скачивается с GitHub Tailwind, в Git не храним)
+tools/
