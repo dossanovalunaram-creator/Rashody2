@@ -1581,6 +1581,7 @@ const FEEDBACK_EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+
 // Только цифры; разрешены + в начале, пробелы, скобки и дефисы.
 const FEEDBACK_PHONE_PATTERN = /^\+?[0-9\s()-]+$/;
 
+// Показывает или убирает текст ошибки под полем формы обратной связи.
 function setFeedbackError(input, text) {
   const error = document.querySelector(`#${input.id}-error`);
   error.textContent = text;
