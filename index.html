@@ -400,14 +400,14 @@
         <form class="feedback__form" id="feedback-form" novalidate>
           <div class="form-grid">
             <div class="field field--wide">
-              <label for="feedback-name">Имя</label>
-              <input id="feedback-name" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться" aria-describedby="feedback-name-error" required>
+              <label for="feedback-name">Имя и фамилия</label>
+              <input id="feedback-name" name="name" type="text" autocomplete="name" placeholder="Например, Иван Петров" aria-describedby="feedback-name-error" required>
               <p class="field-error" id="feedback-name-error"></p>
             </div>
 
             <div class="field">
-              <label for="feedback-email">E-mail</label>
-              <input id="feedback-email" name="email" type="email" autocomplete="email" placeholder="mail@example.com" aria-describedby="feedback-email-error" required>
+              <label for="feedback-email">E-mail <span>(необязательно)</span></label>
+              <input id="feedback-email" name="email" type="email" autocomplete="email" placeholder="mail@example.com" aria-describedby="feedback-email-error">
               <p class="field-error" id="feedback-email-error"></p>
             </div>
 

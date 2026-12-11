@@ -1576,85 +1576,111 @@ function showStorageWarning() {
 // Обратная связь: проверяем поля, ничего не отправляем, только благодарим и очищаем поля.
 const feedbackForm = document.querySelector("#feedback-form");
 const feedbackResult = document.querySelector("#feedback-result");
+const feedbackNameInput = document.querySelector("#feedback-name");
+const feedbackEmailInput = document.querySelector("#feedback-email");
+const feedbackPhoneInput = document.querySelector("#feedback-phone");
+const feedbackMessageInput = document.querySelector("#feedback-message");
 // Только латиница, цифры и знаки . _ % + - до @, после @ — домен латиницей с точкой.
 const FEEDBACK_EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 // Только цифры; разрешены + в начале, пробелы, скобки и дефисы.
 const FEEDBACK_PHONE_PATTERN = /^\+?[0-9\s()-]+$/;
 
+// Возвращает текст ошибки для поля «Имя и фамилия» или пустую строку.
+function getFeedbackNameError(value) {
+  if (value === "") {
+    return "Введите имя и фамилию";
+  }
+  return "";
+}
+
+// Возвращает текст ошибки для поля «E-mail» или пустую строку; пустой e-mail — не ошибка.
+function getFeedbackEmailError(value) {
+  if (value === "") {
+    return "";
+  } else if (!FEEDBACK_EMAIL_PATTERN.test(value)) {
+    return "Только латиница, например mail@example.com";
+  }
+  return "";
+}
+
+// Возвращает текст ошибки для поля «Номер телефона» или пустую строку.
+function getFeedbackPhoneError(value) {
+  const phoneDigits = value.replace(/\D/g, "");
+  if (value === "") {
+    return "Введите номер телефона";
+  } else if (!FEEDBACK_PHONE_PATTERN.test(value)) {
+    return "Только цифры, без букв";
+  } else if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+    return "Номер — от 10 до 15 цифр";
+  }
+  return "";
+}
+
+// Возвращает текст ошибки для поля «Сообщение» или пустую строку.
+function getFeedbackMessageError(value) {
+  if (value === "") {
+    return "Напишите сообщение";
+  }
+  return "";
+}
+
+// Поля формы обратной связи сверху вниз и правило проверки каждого.
+const feedbackFields = [
+  { input: feedbackNameInput, getError: getFeedbackNameError },
+  { input: feedbackEmailInput, getError: getFeedbackEmailError },
+  { input: feedbackPhoneInput, getError: getFeedbackPhoneError },
+  { input: feedbackMessageInput, getError: getFeedbackMessageError },
+];
+
 // Показывает или убирает текст ошибки под полем формы обратной связи.
 function setFeedbackError(input, text) {
   const error = document.querySelector(`#${input.id}-error`);
   error.textContent = text;
-  if (text) {
+  if (text !== "") {
     input.setAttribute("aria-invalid", "true");
   } else {
     input.removeAttribute("aria-invalid");
   }
 }
 
-if (feedbackForm) {
-  feedbackForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+// Проверяет одно поле по его правилу, показывает ошибку и возвращает её текст.
+function checkFeedbackField(field) {
+  const errorText = field.getError(field.input.value.trim());
+  setFeedbackError(field.input, errorText);
+  return errorText;
+}
 
-    const nameInput = feedbackForm.elements.name;
-    const emailInput = feedbackForm.elements.email;
-    const phoneInput = feedbackForm.elements.phone;
-    const messageInput = feedbackForm.elements.message;
+// Проверяет форму при «Отправить»: при ошибках ставит курсор в первое поле с ошибкой, иначе благодарит и очищает поля.
+function handleFeedbackSubmit(event) {
+  event.preventDefault();
 
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim();
-    const phone = phoneInput.value.trim();
-    const message = messageInput.value.trim();
-    const phoneDigits = phone.replace(/\D/g, "");
-
-    let nameError = "";
-    let emailError = "";
-    let phoneError = "";
-    let messageError = "";
-
-    if (name === "") {
-      nameError = "Введите имя";
+  let firstInvalidInput = null;
+  feedbackFields.forEach((field) => {
+    const errorText = checkFeedbackField(field);
+    if (errorText !== "" && firstInvalidInput === null) {
+      firstInvalidInput = field.input;
     }
+  });
 
-    if (email === "") {
-      emailError = "Введите e-mail";
-    } else if (!FEEDBACK_EMAIL_PATTERN.test(email)) {
-      emailError = "Только латиница, например mail@example.com";
-    }
-
-    if (phone === "") {
-      phoneError = "Введите номер телефона";
-    } else if (!FEEDBACK_PHONE_PATTERN.test(phone)) {
-      phoneError = "Только цифры, без букв";
-    } else if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-      phoneError = "Номер — от 10 до 15 цифр";
-    }
-
-    if (message === "") {
-      messageError = "Напишите сообщение";
-    }
-
-    setFeedbackError(nameInput, nameError);
-    setFeedbackError(emailInput, emailError);
-    setFeedbackError(phoneInput, phoneError);
-    setFeedbackError(messageInput, messageError);
-
-    if (nameError) {
-      nameInput.focus();
-    } else if (emailError) {
-      emailInput.focus();
-    } else if (phoneError) {
-      phoneInput.focus();
-    } else if (messageError) {
-      messageInput.focus();
-    }
-
-    if (nameError || emailError || phoneError || messageError) {
-      feedbackResult.textContent = "";
-      return;
-    }
-
+  if (firstInvalidInput !== null) {
+    feedbackResult.textContent = "";
+    firstInvalidInput.focus();
+  } else {
     feedbackResult.textContent = "Спасибо, сообщение получено";
     feedbackForm.reset();
+  }
+}
+
+// Пока человек исправляет поле с ошибкой, проверяет его заново: исправил — ошибка пропадает.
+function handleFeedbackInput(field) {
+  if (field.input.getAttribute("aria-invalid") === "true") {
+    checkFeedbackField(field);
+  }
+}
+
+if (feedbackForm) {
+  feedbackForm.addEventListener("submit", handleFeedbackSubmit);
+  feedbackFields.forEach((field) => {
+    field.input.addEventListener("input", () => handleFeedbackInput(field));
   });
 }
