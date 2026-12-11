@@ -1585,10 +1585,28 @@ const FEEDBACK_EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+
 // Только цифры; разрешены + в начале, пробелы, скобки и дефисы.
 const FEEDBACK_PHONE_PATTERN = /^\+?[0-9\s()-]+$/;
 
+// Буквы для имени: латиница, русские и казахские.
+const FEEDBACK_NAME_LETTERS = "A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі";
+// Любой знак, кроме букв, пробела и дефиса.
+const FEEDBACK_NAME_BAD_CHAR_PATTERN = new RegExp(`[^${FEEDBACK_NAME_LETTERS} -]`);
+// Слова из букв, между словами ровно один пробел или дефис.
+const FEEDBACK_NAME_PATTERN = new RegExp(`^[${FEEDBACK_NAME_LETTERS}]+([ -][${FEEDBACK_NAME_LETTERS}]+)*$`);
+const FEEDBACK_NAME_MAX_LENGTH = 100;
+
 // Возвращает текст ошибки для поля «Имя и фамилия» или пустую строку.
 function getFeedbackNameError(value) {
   if (value === "") {
     return "Введите имя и фамилию";
+  } else if (value.length > FEEDBACK_NAME_MAX_LENGTH) {
+    return "Не больше 100 символов";
+  } else if (/[0-9]/.test(value)) {
+    return "Имя и фамилия без цифр";
+  } else if (FEEDBACK_NAME_BAD_CHAR_PATTERN.test(value)) {
+    return "Только буквы, пробел и дефис";
+  } else if (!FEEDBACK_NAME_PATTERN.test(value)) {
+    return "Пробел и дефис — только по одному между словами";
+  } else if (!value.includes(" ")) {
+    return "Введите имя и фамилию через пробел";
   }
   return "";
 }
