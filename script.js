@@ -1580,8 +1580,11 @@ const feedbackNameInput = document.querySelector("#feedback-name");
 const feedbackEmailInput = document.querySelector("#feedback-email");
 const feedbackPhoneInput = document.querySelector("#feedback-phone");
 const feedbackMessageInput = document.querySelector("#feedback-message");
-// Только латиница, цифры и знаки . _ % + - до @, после @ — домен латиницей с точкой.
-const FEEDBACK_EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+const FEEDBACK_EMAIL_MAX_LENGTH = 254;
+// Любой знак, кроме латиницы, цифр, @ и . _ % + -
+const FEEDBACK_EMAIL_BAD_CHAR_PATTERN = /[^A-Za-z0-9@._%+-]/;
+// Домен после @: части через точку, в конце зона из минимум 2 латинских букв.
+const FEEDBACK_EMAIL_DOMAIN_PATTERN = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 // Только цифры; разрешены + в начале, пробелы, скобки и дефисы.
 const FEEDBACK_PHONE_PATTERN = /^\+?[0-9\s()-]+$/;
 
@@ -1613,10 +1616,22 @@ function getFeedbackNameError(value) {
 
 // Возвращает текст ошибки для поля «E-mail» или пустую строку; пустой e-mail — не ошибка.
 function getFeedbackEmailError(value) {
+  const atCount = value.split("@").length - 1;
+  const [localPart, domain] = value.split("@");
   if (value === "") {
     return "";
-  } else if (!FEEDBACK_EMAIL_PATTERN.test(value)) {
+  } else if (value.length > FEEDBACK_EMAIL_MAX_LENGTH) {
+    return "Не больше 254 символов";
+  } else if (/\s/.test(value)) {
+    return "E-mail без пробелов";
+  } else if (FEEDBACK_EMAIL_BAD_CHAR_PATTERN.test(value)) {
     return "Только латиница, например mail@example.com";
+  } else if (atCount !== 1) {
+    return "Нужен один знак @, например mail@example.com";
+  } else if (localPart === "") {
+    return "Перед @ должно быть имя, например mail@example.com";
+  } else if (!FEEDBACK_EMAIL_DOMAIN_PATTERN.test(domain)) {
+    return "После @ нужен домен, например example.com";
   }
   return "";
 }
