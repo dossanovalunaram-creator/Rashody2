@@ -1585,8 +1585,8 @@ const FEEDBACK_EMAIL_MAX_LENGTH = 254;
 const FEEDBACK_EMAIL_BAD_CHAR_PATTERN = /[^A-Za-z0-9@._%+-]/;
 // Домен после @: части через точку, в конце зона из минимум 2 латинских букв.
 const FEEDBACK_EMAIL_DOMAIN_PATTERN = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
-// Только цифры; разрешены + в начале, пробелы, скобки и дефисы.
-const FEEDBACK_PHONE_PATTERN = /^\+?[0-9\s()-]+$/;
+const FEEDBACK_PHONE_MAX_DIGITS = 11;
+const FEEDBACK_MESSAGE_MAX_LENGTH = 300;
 
 // Буквы для имени: латиница, русские и казахские.
 const FEEDBACK_NAME_LETTERS = "A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі";
@@ -1639,20 +1639,22 @@ function getFeedbackEmailError(value) {
 // Возвращает текст ошибки для поля «Номер телефона» или пустую строку.
 function getFeedbackPhoneError(value) {
   const phoneDigits = value.replace(/\D/g, "");
-  if (value === "") {
+  if (phoneDigits === "") {
     return "Введите номер телефона";
-  } else if (!FEEDBACK_PHONE_PATTERN.test(value)) {
-    return "Только цифры, без букв";
-  } else if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-    return "Номер — от 10 до 15 цифр";
+  } else if (phoneDigits[0] !== "7") {
+    return "Номер должен начинаться с +7";
+  } else if (phoneDigits.length < FEEDBACK_PHONE_MAX_DIGITS) {
+    return "Введите номер полностью: +7 (xxx) xxx xx xx";
   }
   return "";
 }
 
-// Возвращает текст ошибки для поля «Сообщение» или пустую строку.
+// Возвращает текст ошибки для поля «Сообщение» или пустую строку; в ошибке показывает, сколько символов сейчас.
 function getFeedbackMessageError(value) {
   if (value === "") {
     return "Напишите сообщение";
+  } else if (value.length > FEEDBACK_MESSAGE_MAX_LENGTH) {
+    return `Не больше 300 символов, сейчас ${value.length}`;
   }
   return "";
 }
@@ -1710,8 +1712,6 @@ function handleFeedbackInput(field) {
     checkFeedbackField(field);
   }
 }
-
-const FEEDBACK_PHONE_MAX_DIGITS = 11;
 
 // Превращает введённое в номер по маске +7 (xxx) xxx xx xx: оставляет только цифры, не больше 11.
 function formatFeedbackPhone(value) {
