@@ -1572,3 +1572,88 @@ function showStorageWarning() {
     storageWarning.hidden = false;
   }
 }
+
+// Обратная связь: проверяем поля, ничего не отправляем, только благодарим и очищаем поля.
+const feedbackForm = document.querySelector("#feedback-form");
+const feedbackResult = document.querySelector("#feedback-result");
+// Только латиница, цифры и знаки . _ % + - до @, после @ — домен латиницей с точкой.
+const FEEDBACK_EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+// Только цифры; разрешены + в начале, пробелы, скобки и дефисы.
+const FEEDBACK_PHONE_PATTERN = /^\+?[0-9\s()-]+$/;
+
+function setFeedbackError(input, text) {
+  const error = document.querySelector(`#${input.id}-error`);
+  error.textContent = text;
+  if (text) {
+    input.setAttribute("aria-invalid", "true");
+  } else {
+    input.removeAttribute("aria-invalid");
+  }
+}
+
+if (feedbackForm) {
+  feedbackForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const nameInput = feedbackForm.elements.name;
+    const emailInput = feedbackForm.elements.email;
+    const phoneInput = feedbackForm.elements.phone;
+    const messageInput = feedbackForm.elements.message;
+
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const phone = phoneInput.value.trim();
+    const message = messageInput.value.trim();
+    const phoneDigits = phone.replace(/\D/g, "");
+
+    let nameError = "";
+    let emailError = "";
+    let phoneError = "";
+    let messageError = "";
+
+    if (name === "") {
+      nameError = "Введите имя";
+    }
+
+    if (email === "") {
+      emailError = "Введите e-mail";
+    } else if (!FEEDBACK_EMAIL_PATTERN.test(email)) {
+      emailError = "Только латиница, например mail@example.com";
+    }
+
+    if (phone === "") {
+      phoneError = "Введите номер телефона";
+    } else if (!FEEDBACK_PHONE_PATTERN.test(phone)) {
+      phoneError = "Только цифры, без букв";
+    } else if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      phoneError = "Номер — от 10 до 15 цифр";
+    }
+
+    if (message === "") {
+      messageError = "Напишите сообщение";
+    }
+
+    setFeedbackError(nameInput, nameError);
+    setFeedbackError(emailInput, emailError);
+    setFeedbackError(phoneInput, phoneError);
+    setFeedbackError(messageInput, messageError);
+
+    if (nameError) {
+      nameInput.focus();
+    } else if (emailError) {
+      emailInput.focus();
+    } else if (phoneError) {
+      phoneInput.focus();
+    } else if (messageError) {
+      messageInput.focus();
+    }
+
+    if (nameError || emailError || phoneError || messageError) {
+      feedbackResult.textContent = "";
+      return;
+    }
+
+    feedbackResult.textContent = "Спасибо, сообщение получено";
+    feedbackForm.reset();
+  });
+}

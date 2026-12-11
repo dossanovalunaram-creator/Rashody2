@@ -1724,3 +1724,49 @@ select[aria-invalid="true"] {
     transition: none !important;
   }
 }
+
+/* Обратная связь */
+.feedback {
+  margin-top: 28px;
+}
+
+.feedback__eyebrow {
+  margin: 0 0 5px;
+  color: #26715e;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.feedback__form .form-grid {
+  margin-top: 16px;
+}
+
+.feedback textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  padding: 10px 12px;
+  border: 1px solid #bdc7ce;
+  border-radius: 11px;
+  outline: none;
+  background: #fff;
+  color: #1f2933;
+  font: inherit;
+  resize: vertical;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.feedback textarea:focus {
+  border-color: #26715e;
+  box-shadow: 0 0 0 3px rgba(38, 113, 94, 0.18);
+}
+
+.feedback textarea[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.feedback__submit {
+  margin-top: 18px;
+}
