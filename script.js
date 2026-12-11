@@ -1711,8 +1711,42 @@ function handleFeedbackInput(field) {
   }
 }
 
+const FEEDBACK_PHONE_MAX_DIGITS = 11;
+
+// Превращает введённое в номер по маске +7 (xxx) xxx xx xx: оставляет только цифры, не больше 11.
+function formatFeedbackPhone(value) {
+  const digits = value.replace(/\D/g, "").slice(0, FEEDBACK_PHONE_MAX_DIGITS);
+  let formatted = "";
+  if (digits.length > 0) {
+    formatted = `+${digits.slice(0, 1)}`;
+  }
+  if (digits.length > 1) {
+    formatted += ` (${digits.slice(1, 4)}`;
+  }
+  if (digits.length > 4) {
+    formatted += `) ${digits.slice(4, 7)}`;
+  }
+  if (digits.length > 7) {
+    formatted += ` ${digits.slice(7, 9)}`;
+  }
+  if (digits.length > 9) {
+    formatted += ` ${digits.slice(9, 11)}`;
+  }
+  return formatted;
+}
+
+// При вводе и вставке в поле телефона расставляет маску и убирает буквы и лишние цифры.
+function handleFeedbackPhoneMask() {
+  const formatted = formatFeedbackPhone(feedbackPhoneInput.value);
+  if (feedbackPhoneInput.value !== formatted) {
+    feedbackPhoneInput.value = formatted;
+  }
+}
+
 if (feedbackForm) {
   feedbackForm.addEventListener("submit", handleFeedbackSubmit);
+  // Маска подключается раньше проверки, чтобы проверялся уже готовый номер.
+  feedbackPhoneInput.addEventListener("input", handleFeedbackPhoneMask);
   feedbackFields.forEach((field) => {
     field.input.addEventListener("input", () => handleFeedbackInput(field));
   });
