@@ -1,1 +1,11 @@
-/* Оформление — классами Tailwind в app/index.html и app/src (сборка в app/tailwind.css). */
+@import "tailwindcss";
+
+/* Цвета как на старой странице и акцент бургунди. */
+@theme {
+  --color-page: #f4f6f8;
+  --color-ink: #1f2933;
+  --color-muted: #65717b;
+  --color-line: #e0e5e8;
+  --color-burgundy: #7b1e3a;
+  --color-burgundy-light: #f6e8ec;
+}
