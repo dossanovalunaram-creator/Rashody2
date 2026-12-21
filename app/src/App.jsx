@@ -10,9 +10,9 @@ const spends = [
 // Главная страница: заголовок и список карточек трат из массива spends
 function App() {
   return (
-    <main className="page">
-      <h1 className="page__title">Расходы</h1>
-      <section className="spend-list" aria-label="Список трат">
+    <main className="mx-auto w-[min(100%-32px,640px)] pt-8 pb-12">
+      <h1 className="mb-5 border-b-2 border-burgundy-light pb-3 text-[1.8rem] font-extrabold text-burgundy">Расходы</h1>
+      <section className="grid gap-3" aria-label="Список трат">
         {spends.map((spend) => (
           <SpendCard
             key={spend.id}
