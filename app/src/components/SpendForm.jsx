@@ -4,14 +4,14 @@ import { Input } from '@/components/ui/input'
 import FormField from './FormField.jsx'
 import { getAmountError, parseAmountToCents } from '../amount.js'
 import { CATEGORIES } from '../categories.js'
-import { getTodayValue } from '../format.js'
+import { getTodayValue, parseLocalDate } from '../format.js'
 
 // Возвращает тексты ошибок для полей траты; пустая строка — ошибки нет
 function getErrors(amount, category, date) {
   return {
     amount: getAmountError(amount),
     category: CATEGORIES.includes(category) ? '' : 'Выберите категорию.',
-    date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? '' : 'Укажите корректную дату.',
+    date: parseLocalDate(date) !== null ? '' : 'Укажите корректную дату.',
   }
 }
 

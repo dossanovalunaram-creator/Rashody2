@@ -13,15 +13,25 @@ import SpendForm from './SpendForm.jsx'
 // Кнопка «Добавить трату» и окно с формой новой траты
 function AddSpendDialog(props) {
   const [isOpen, setIsOpen] = useState(false)
+  const [error, setError] = useState('')
 
-  // Передаёт трату в App и закрывает окно
+  // Открывает или закрывает окно и убирает старую ошибку
+  function handleOpenChange(nextIsOpen) {
+    setIsOpen(nextIsOpen)
+    setError('')
+  }
+
+  // Передаёт трату в App; закрывает окно, если трата сохранилась
   function handleAdd(spend) {
-    props.onAdd(spend)
-    setIsOpen(false)
+    if (props.onAdd(spend)) {
+      handleOpenChange(false)
+    } else {
+      setError('Трата не сохранена. Разрешите браузеру хранить данные и попробуйте снова.')
+    }
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button className="w-full sm:w-auto">Добавить трату</Button>
       </DialogTrigger>
@@ -31,6 +41,7 @@ function AddSpendDialog(props) {
           <DialogDescription>Заполните сумму, категорию и дату.</DialogDescription>
         </DialogHeader>
         <SpendForm onAdd={handleAdd} />
+        {error !== '' && <p className="text-sm text-destructive" role="alert">{error}</p>}
       </DialogContent>
     </Dialog>
   )

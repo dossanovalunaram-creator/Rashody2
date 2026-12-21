@@ -2,20 +2,36 @@ import { useState } from 'react'
 import AddSpendDialog from './components/AddSpendDialog.jsx'
 import SpendCard from './components/SpendCard.jsx'
 import { getCurrentMonthLabel } from './format.js'
+import { loadSpends, saveSpends } from './storage.js'
 import './App.css'
+
+const storedData = loadSpends()
 
 // Главная страница: шапка, окно «Новая трата» и список трат
 function App() {
-  const [spends, setSpends] = useState([
-    { id: '3', category: 'Дом', amountCents: 125050, comment: 'Лампочки и батарейки', date: '2026-12-18' },
-    { id: '2', category: 'Транспорт', amountCents: 100000, comment: '', date: '2026-12-17' },
-    { id: '1', category: 'Еда', amountCents: 990000, comment: 'Продукты', date: '2026-12-16' },
-  ])
+  const [spends, setSpends] = useState(storedData.spends)
+
+  // Сохраняет новый массив в браузере и показывает его; false — не сохранилось
+  function updateSpends(nextSpends) {
+    const isSaved = saveSpends(nextSpends)
+
+    if (isSaved) {
+      setSpends(nextSpends)
+    }
+
+    return isSaved
+  }
 
   // Добавляет трату из формы первой в новый массив
   function addSpend(spend) {
     const newSpend = { ...spend, id: crypto.randomUUID(), createdAt: Date.now() }
-    setSpends([newSpend, ...spends])
+
+    return updateSpends([newSpend, ...spends])
+  }
+
+  // Удаляет трату: оставляет в новом массиве все остальные
+  function deleteSpend(deletedSpend) {
+    return updateSpends(spends.filter((spend) => spend !== deletedSpend))
   }
 
   return (
@@ -33,6 +49,11 @@ function App() {
           <h2 id="spends-title" className="text-xl font-bold">Список трат</h2>
           <AddSpendDialog onAdd={addSpend} />
         </div>
+        {storedData.hasError && (
+          <p className="mb-4 text-destructive" role="alert">
+            Не удалось прочитать сохранённые траты в браузере.
+          </p>
+        )}
         {spends.length === 0 ? (
           <p className="text-muted-foreground">Трат пока нет.</p>
         ) : (
@@ -44,6 +65,7 @@ function App() {
                 amountCents={spend.amountCents}
                 date={spend.date}
                 comment={spend.comment}
+                onDelete={() => deleteSpend(spend)}
               />
             ))}
           </div>
