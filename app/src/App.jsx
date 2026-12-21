@@ -20,6 +20,11 @@ function App() {
     setSpends([...spends, newSpend])
   }
 
+  // Удаляет трату: оставляет в новом массиве все, кроме траты с этим id
+  function deleteSpend(id) {
+    setSpends(spends.filter((spend) => spend.id !== id))
+  }
+
   return (
     <main className="mx-auto w-[min(100%-32px,640px)] pt-8 pb-12">
       <h1 className="mb-5 border-b-2 border-burgundy-light pb-3 text-[1.8rem] font-extrabold text-burgundy">Расходы</h1>
@@ -37,10 +42,12 @@ function App() {
           {spends.map((spend) => (
             <SpendCard
               key={spend.id}
+              id={spend.id}
               category={spend.category}
               amount={spend.amount}
               comment={spend.comment}
               date={spend.date}
+              onDelete={deleteSpend}
             />
           ))}
         </section>
