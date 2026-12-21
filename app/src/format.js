@@ -1,18 +1,20 @@
-// Переводит сумму в тенге в строку вида «9 900,00 ₸»
-export function formatAmount(amount) {
-  const formatted = new Intl.NumberFormat('ru-RU', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount)
+// Переводит сумму в тиынах в строку вида «9 900,00 ₸» без потери копеек
+export function formatAmount(amountCents) {
+  const cents = BigInt(amountCents)
+  const whole = new Intl.NumberFormat('ru-RU').format(cents / 100n)
+  const fraction = String(cents % 100n).padStart(2, '0')
 
-  return `${formatted} ₸`
+  return `${whole},${fraction} ₸`
 }
 
-// Переводит дату в строку вида «21.12.2026»
+// Переводит дату вида «2026-12-21» в строку «21.12.2026»
 export function formatDate(date) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(date)
+  const [year, month, day] = date.split('-')
+
+  return `${day}.${month}.${year}`
+}
+
+// Возвращает текущий месяц и год: «декабрь 2026 г.»
+export function getCurrentMonthLabel() {
+  return new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' }).format(new Date())
 }
