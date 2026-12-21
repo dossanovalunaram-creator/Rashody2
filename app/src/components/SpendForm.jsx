@@ -101,7 +101,7 @@ function SpendForm(props) {
       </div>
       <div className="grid gap-1.5">
         <label className="font-bold" htmlFor="spend-comment">
-          Комментарий <span className="font-normal text-muted">(необязательно)</span>
+          Комментарий <span className="font-normal text-muted-foreground">(необязательно)</span>
         </label>
         <input
           id="spend-comment"

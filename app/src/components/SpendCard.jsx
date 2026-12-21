@@ -20,9 +20,9 @@ function SpendCard(props) {
           Удалить
         </button>
       </div>
-      <p className="m-0 text-[0.86rem] text-muted">{formatDate(props.date)}</p>
+      <p className="m-0 text-[0.86rem] text-muted-foreground">{formatDate(props.date)}</p>
       {comment !== '' && (
-        <p className="m-0 text-[0.86rem] leading-[1.45] text-muted [overflow-wrap:anywhere]">{comment}</p>
+        <p className="m-0 text-[0.86rem] leading-[1.45] text-muted-foreground [overflow-wrap:anywhere]">{comment}</p>
       )}
     </article>
   )
