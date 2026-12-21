@@ -1,125 +1,104 @@
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import FormField from './FormField.jsx'
+import { getAmountError, parseAmountToCents } from '../amount.js'
+import { CATEGORIES } from '../categories.js'
+import { getTodayValue } from '../format.js'
 
-const MAX_AMOUNT = 999999999.99
-const inputClass =
-  'min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy aria-invalid:border-burgundy'
-const errorClass = 'm-0 text-[0.86rem] font-bold text-burgundy'
-
-// Возвращает текст ошибки для категории или пустую строку
-function getCategoryError(category) {
-  return category.trim() === '' ? 'Введите категорию.' : ''
-}
-
-// Переводит текст суммы в число: запятая и точка равноценны
-function parseAmount(text) {
-  return Number(text.trim().replace(',', '.'))
-}
-
-// Возвращает текст ошибки для суммы или пустую строку
-function getAmountError(text) {
-  const amount = parseAmount(text)
-  const hasValidFormat = /^\d+([.,]\d{1,2})?$/.test(text.trim())
-
-  if (!hasValidFormat || Number.isNaN(amount) || amount <= 0) {
-    return 'Введите сумму больше нуля, не более двух знаков после запятой.'
+// Возвращает тексты ошибок для полей траты; пустая строка — ошибки нет
+function getErrors(amount, category, date) {
+  return {
+    amount: getAmountError(amount),
+    category: CATEGORIES.includes(category) ? '' : 'Выберите категорию.',
+    date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? '' : 'Укажите корректную дату.',
   }
-
-  return amount > MAX_AMOUNT ? 'Сумма слишком большая: не больше 999 999 999,99 ₸.' : ''
 }
 
-// Форма «Добавить трату»: проверяет поля и передаёт трату в App через onAdd
+// Форма новой траты: проверяет поля и передаёт трату в App через onAdd
 function SpendForm(props) {
-  const [category, setCategory] = useState('')
   const [amount, setAmount] = useState('')
+  const [category, setCategory] = useState('')
+  const [date, setDate] = useState(getTodayValue)
   const [comment, setComment] = useState('')
-  const [errors, setErrors] = useState({ category: '', amount: '' })
+  const [errors, setErrors] = useState({ amount: '', category: '', date: '' })
 
-  // Проверяет поля: показывает ошибки или добавляет трату и очищает форму
+  // Показывает ошибки и ставит курсор в первое неверное поле или добавляет трату
   function handleSubmit(event) {
     event.preventDefault()
 
-    const newErrors = {
-      category: getCategoryError(category),
-      amount: getAmountError(amount),
-    }
+    const newErrors = getErrors(amount, category, date)
+    const firstInvalidField = Object.keys(newErrors).find((field) => newErrors[field] !== '')
     setErrors(newErrors)
 
-    if (newErrors.category !== '') {
-      event.currentTarget.elements.category.focus()
-    } else if (newErrors.amount !== '') {
-      event.currentTarget.elements.amount.focus()
+    if (firstInvalidField) {
+      event.currentTarget.elements[firstInvalidField].focus()
     } else {
       props.onAdd({
-        category: category.trim(),
-        amount: parseAmount(amount),
+        amountCents: parseAmountToCents(amount),
+        category,
+        date,
         comment: comment.trim(),
       })
-      setCategory('')
-      setAmount('')
-      setComment('')
     }
   }
 
   return (
-    <form
-      className="mb-5 grid gap-4 rounded-2xl border border-line bg-white px-[18px] py-[17px] shadow-[0_12px_32px_rgba(35,52,60,0.07)]"
-      onSubmit={handleSubmit}
-      noValidate
-    >
-      <h2 className="m-0 text-[1.2rem] font-extrabold">Добавить трату</h2>
-      <div className="grid gap-1.5">
-        <label className="font-bold" htmlFor="spend-category">Категория</label>
-        <input
-          id="spend-category"
-          name="category"
-          type="text"
-          autoComplete="off"
-          className={inputClass}
-          value={category}
-          onChange={(event) => setCategory(event.target.value)}
-          aria-invalid={errors.category !== ''}
-          aria-describedby="spend-category-error"
-        />
-        <p id="spend-category-error" className={errorClass}>{errors.category}</p>
-      </div>
-      <div className="grid gap-1.5">
-        <label className="font-bold" htmlFor="spend-amount">Сумма, ₸</label>
-        <input
+    <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
+      <FormField id="spend-amount" label="Сумма, ₸" error={errors.amount}>
+        <Input
           id="spend-amount"
           name="amount"
           type="text"
           inputMode="decimal"
           autoComplete="off"
           placeholder="0,00"
-          className={inputClass}
           value={amount}
           onChange={(event) => setAmount(event.target.value)}
           aria-invalid={errors.amount !== ''}
           aria-describedby="spend-amount-error"
         />
-        <p id="spend-amount-error" className={errorClass}>{errors.amount}</p>
-      </div>
-      <div className="grid gap-1.5">
-        <label className="font-bold" htmlFor="spend-comment">
-          Комментарий <span className="font-normal text-muted-foreground">(необязательно)</span>
-        </label>
-        <input
+      </FormField>
+      <FormField id="spend-category" label="Категория" error={errors.category}>
+        <select
+          id="spend-category"
+          name="category"
+          className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm"
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+          aria-invalid={errors.category !== ''}
+          aria-describedby="spend-category-error"
+        >
+          <option value="">Выберите категорию</option>
+          {CATEGORIES.map((name) => (
+            <option key={name} value={name}>{name}</option>
+          ))}
+        </select>
+      </FormField>
+      <FormField id="spend-date" label="Дата" error={errors.date}>
+        <Input
+          id="spend-date"
+          name="date"
+          type="date"
+          value={date}
+          onChange={(event) => setDate(event.target.value)}
+          aria-invalid={errors.date !== ''}
+          aria-describedby="spend-date-error"
+        />
+      </FormField>
+      <FormField id="spend-comment" label="Комментарий (необязательно)" error="">
+        <Input
           id="spend-comment"
           name="comment"
           type="text"
-          autoComplete="off"
           maxLength={200}
-          className={inputClass}
+          autoComplete="off"
+          placeholder="Например, продукты на неделю"
           value={comment}
           onChange={(event) => setComment(event.target.value)}
         />
-      </div>
-      <button
-        type="submit"
-        className="min-h-11 cursor-pointer rounded-xl bg-burgundy px-4 font-bold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
-      >
-        Добавить
-      </button>
+      </FormField>
+      <Button type="submit">Добавить</Button>
     </form>
   )
 }

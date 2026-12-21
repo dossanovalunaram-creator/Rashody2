@@ -18,3 +18,12 @@ export function formatDate(date) {
 export function getCurrentMonthLabel() {
   return new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' }).format(new Date())
 }
+
+// Возвращает сегодняшнюю дату вида «2026-12-21» для поля даты
+export function getTodayValue() {
+  const today = new Date()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+
+  return `${today.getFullYear()}-${month}-${day}`
+}
