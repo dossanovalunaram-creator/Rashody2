@@ -1,15 +1,20 @@
 import { useState } from 'react'
 import AddSpendDialog from './components/AddSpendDialog.jsx'
+import PeriodFilter from './components/PeriodFilter.jsx'
 import SpendCard from './components/SpendCard.jsx'
+import SummaryCard from './components/SummaryCard.jsx'
 import { getCurrentMonthLabel } from './format.js'
+import { getMonthTotal, isInPeriod } from './period.js'
 import { loadSpends, saveSpends } from './storage.js'
 import './App.css'
 
 const storedData = loadSpends()
 
-// Главная страница: шапка, окно «Новая трата» и список трат
+// Главная страница: шапка, «Потрачено», окно «Новая трата» и список трат
 function App() {
   const [spends, setSpends] = useState(storedData.spends)
+  const [activePeriod, setActivePeriod] = useState('all')
+  const visibleSpends = spends.filter((spend) => isInPeriod(spend.date, activePeriod))
 
   // Сохраняет новый массив в браузере и показывает его; false — не сохранилось
   function updateSpends(nextSpends) {
@@ -44,21 +49,27 @@ function App() {
           Добавляйте траты — данные останутся только на этом устройстве.
         </p>
       </header>
+      <section className="mb-8" aria-label="Главные показатели текущего месяца">
+        <SummaryCard label="Потрачено" amountCents={getMonthTotal(spends)} note="За текущий месяц" />
+      </section>
       <section aria-labelledby="spends-title">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="spends-title" className="text-xl font-bold">Список трат</h2>
           <AddSpendDialog onAdd={addSpend} />
         </div>
+        <PeriodFilter activePeriod={activePeriod} onChange={setActivePeriod} />
         {storedData.hasError && (
           <p className="mb-4 text-destructive" role="alert">
             Не удалось прочитать сохранённые траты в браузере.
           </p>
         )}
-        {spends.length === 0 ? (
-          <p className="text-muted-foreground">Трат пока нет.</p>
+        {visibleSpends.length === 0 ? (
+          <p className="text-muted-foreground">
+            {spends.length === 0 ? 'Трат пока нет.' : 'За выбранный период трат нет.'}
+          </p>
         ) : (
           <div className="grid gap-3">
-            {spends.map((spend) => (
+            {visibleSpends.map((spend) => (
               <SpendCard
                 key={spend.id}
                 category={spend.category}
