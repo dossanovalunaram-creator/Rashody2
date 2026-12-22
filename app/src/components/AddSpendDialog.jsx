@@ -33,7 +33,7 @@ function AddSpendDialog(props) {
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="w-full sm:w-auto">Добавить трату</Button>
+        <Button size="xl" className="w-full sm:w-auto">Добавить трату</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
