@@ -1,0 +1,50 @@
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import BudgetForm from './BudgetForm.jsx'
+
+// Кнопка «Настроить лимиты» и окно с формой лимитов
+function BudgetDialog(props) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [error, setError] = useState('')
+
+  // Открывает или закрывает окно и убирает старую ошибку
+  function handleOpenChange(nextIsOpen) {
+    setIsOpen(nextIsOpen)
+    setError('')
+  }
+
+  // Передаёт лимиты в App; закрывает окно, если они сохранились
+  function handleSave(budget) {
+    if (props.onSave(budget)) {
+      handleOpenChange(false)
+    } else {
+      setError('Лимиты не сохранены. Разрешите браузеру хранить данные и попробуйте снова.')
+    }
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild>
+        <Button variant="outline">Настроить лимиты</Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Лимиты на месяц</DialogTitle>
+          <DialogDescription>Укажите сумму для каждой категории.</DialogDescription>
+        </DialogHeader>
+        <BudgetForm budget={props.budget} onSave={handleSave} />
+        {error !== '' && <p className="text-sm text-destructive" role="alert">{error}</p>}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export default BudgetDialog

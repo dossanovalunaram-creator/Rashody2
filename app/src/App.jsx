@@ -1,19 +1,26 @@
 import { useState } from 'react'
 import AddSpendDialog from './components/AddSpendDialog.jsx'
+import BudgetSection from './components/BudgetSection.jsx'
 import PeriodFilter from './components/PeriodFilter.jsx'
 import SpendCard from './components/SpendCard.jsx'
 import SummaryCard from './components/SummaryCard.jsx'
+import { getBalance, getBudgetTotal } from './budget.js'
 import { getCurrentMonthLabel } from './format.js'
 import { getMonthTotal, isInPeriod } from './period.js'
-import { loadSpends, saveSpends } from './storage.js'
+import { loadBudget, loadSpends, saveBudget, saveSpends } from './storage.js'
 import './App.css'
 
 const storedData = loadSpends()
+const storedBudget = loadBudget()
 
-// Главная страница: шапка, «Потрачено», окно «Новая трата» и список трат
+// Главная страница: шапка, показатели месяца, список трат и бюджет
 function App() {
   const [spends, setSpends] = useState(storedData.spends)
   const [activePeriod, setActivePeriod] = useState('all')
+  const [budget, setBudget] = useState(storedBudget.budget)
+  const monthTotal = getMonthTotal(spends)
+  const budgetTotal = getBudgetTotal(budget)
+  const balance = getBalance(budgetTotal, monthTotal)
   const visibleSpends = spends.filter((spend) => isInPeriod(spend.date, activePeriod))
 
   // Сохраняет новый массив в браузере и показывает его; false — не сохранилось
@@ -39,6 +46,17 @@ function App() {
     return updateSpends(spends.filter((spend) => spend !== deletedSpend))
   }
 
+  // Сохраняет лимиты в браузере и показывает их; false — не сохранилось
+  function updateBudget(nextBudget) {
+    const isSaved = saveBudget(nextBudget)
+
+    if (isSaved) {
+      setBudget(nextBudget)
+    }
+
+    return isSaved
+  }
+
   return (
     <main className="mx-auto w-[min(100%-32px,640px)] pt-8 pb-12">
       <header className="mb-8">
@@ -49,8 +67,15 @@ function App() {
           Добавляйте траты — данные останутся только на этом устройстве.
         </p>
       </header>
-      <section className="mb-8" aria-label="Главные показатели текущего месяца">
-        <SummaryCard label="Потрачено" amountCents={getMonthTotal(spends)} note="За текущий месяц" />
+      <section className="mb-8 grid gap-3 sm:grid-cols-3" aria-label="Главные показатели текущего месяца">
+        <SummaryCard label="Потрачено" amountCents={monthTotal} note="За текущий месяц" />
+        <SummaryCard label="Бюджет" amountCents={budgetTotal} note="Общий лимит" />
+        <SummaryCard
+          label={balance.label}
+          amountCents={balance.amountCents}
+          note={balance.isOver ? 'Больше общего лимита' : 'Доступно для трат'}
+          isWarning={balance.isOver}
+        />
       </section>
       <section aria-labelledby="spends-title">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -58,9 +83,9 @@ function App() {
           <AddSpendDialog onAdd={addSpend} />
         </div>
         <PeriodFilter activePeriod={activePeriod} onChange={setActivePeriod} />
-        {storedData.hasError && (
+        {(storedData.hasError || storedBudget.hasError) && (
           <p className="mb-4 text-destructive" role="alert">
-            Не удалось прочитать сохранённые траты в браузере.
+            Не удалось прочитать данные, сохранённые в браузере.
           </p>
         )}
         {visibleSpends.length === 0 ? (
@@ -82,6 +107,9 @@ function App() {
           </div>
         )}
       </section>
+      <div className="mt-8">
+        <BudgetSection budget={budget} spends={spends} onSave={updateBudget} />
+      </div>
     </main>
   )
 }

@@ -29,3 +29,15 @@ export function getAmountError(text) {
     ? `Сумма слишком большая: не больше ${formatAmount(Number.MAX_SAFE_INTEGER)}.`
     : 'Введите сумму больше нуля, не более двух знаков после запятой.'
 }
+
+// Переводит тиыны в текст для поля: 1000000 → «10000», 125050 → «1250,50»
+export function formatCentsForInput(amountCents) {
+  if (!Number.isSafeInteger(amountCents)) {
+    return ''
+  }
+
+  const whole = Math.floor(amountCents / 100)
+  const fraction = amountCents % 100
+
+  return fraction === 0 ? String(whole) : `${whole},${String(fraction).padStart(2, '0')}`
+}
