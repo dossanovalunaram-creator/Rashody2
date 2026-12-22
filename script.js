@@ -453,7 +453,7 @@ function fillBudgetForm() {
   for (const field of BUDGET_FIELDS) {
     const amountCents = budget[field];
     budgetInputs[field].value = Number.isSafeInteger(amountCents)
-      ? formatAmount(amountCents)
+      ? formatAmountForInput(amountCents)
       : "";
   }
 }
