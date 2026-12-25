@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AccountBar from './components/AccountBar.jsx'
 import AddSpendDialog from './components/AddSpendDialog.jsx'
 import BudgetSection from './components/BudgetSection.jsx'
 import PeriodFilter from './components/PeriodFilter.jsx'
@@ -14,7 +15,7 @@ const storedData = loadSpends()
 const storedBudget = loadBudget()
 
 // Главная страница: шапка, показатели месяца, список трат и бюджет
-function App() {
+function App(props) {
   const [spends, setSpends] = useState(storedData.spends)
   const [activePeriod, setActivePeriod] = useState('all')
   const [budget, setBudget] = useState(storedBudget.budget)
@@ -59,6 +60,7 @@ function App() {
 
   return (
     <main className="mx-auto w-[min(100%-32px,640px)] pt-8 pb-12">
+      <AccountBar email={props.email} />
       <header className="mb-8">
         <p className="text-sm font-bold text-muted-foreground">Личный бюджет</p>
         <h1 className="mt-1 text-3xl font-extrabold">Мои расходы</h1>
