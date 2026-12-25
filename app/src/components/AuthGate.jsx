@@ -56,7 +56,7 @@ function AuthGate() {
   }, [])
 
   if (user !== null) {
-    return <App key={user.id} email={user.email ?? ''} />
+    return <App key={user.id} userId={user.id} email={user.email ?? ''} />
   }
 
   return (

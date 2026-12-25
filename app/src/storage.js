@@ -5,17 +5,6 @@ import { parseLocalDate } from './format.js'
 const SPENDS_KEY = 'rashody.expenses.v1'
 const BUDGET_KEY = 'rashody.budget.v1'
 
-// Записывает значение в браузер; возвращает false, если браузер не разрешил
-function saveValue(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value))
-
-    return true
-  } catch {
-    return false
-  }
-}
-
 // Проверяет, что сохранённая трата целая и её можно показать
 function isStoredSpend(spend) {
   return Boolean(
@@ -54,9 +43,4 @@ export function loadBudget() {
   } catch {
     return { budget: {}, hasError: true }
   }
-}
-
-// Сохраняет лимиты в браузере; возвращает false, если браузер не разрешил
-export function saveBudget(budget) {
-  return saveValue(BUDGET_KEY, budget)
 }

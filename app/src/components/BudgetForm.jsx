@@ -48,7 +48,9 @@ function BudgetForm(props) {
           />
         </FormField>
       ))}
-      <Button type="submit">Сохранить лимиты</Button>
+      <Button type="submit" disabled={props.isSaving}>
+        {props.isSaving ? 'Сохраняем…' : 'Сохранить лимиты'}
+      </Button>
     </form>
   )
 }

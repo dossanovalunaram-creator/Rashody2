@@ -9,11 +9,9 @@ import SummaryCard from './components/SummaryCard.jsx'
 import { getBalance, getBudgetTotal } from './budget.js'
 import { getCurrentMonthLabel } from './format.js'
 import { getMonthTotal, isInPeriod } from './period.js'
+import { fetchBudget, saveBudget } from './limits.js'
 import { fetchSpends, removeSpend, saveSpend } from './spends.js'
-import { loadBudget, saveBudget } from './storage.js'
 import './App.css'
-
-const storedBudget = loadBudget()
 
 // Главная страница: шапка, показатели месяца, список трат и бюджет
 function App(props) {
@@ -21,20 +19,21 @@ function App(props) {
   const [loadStatus, setLoadStatus] = useState('loading')
   const [loadAttempt, setLoadAttempt] = useState(1)
   const [activePeriod, setActivePeriod] = useState('all')
-  const [budget, setBudget] = useState(storedBudget.budget)
+  const [budget, setBudget] = useState({})
   const monthTotal = getMonthTotal(spends)
   const budgetTotal = getBudgetTotal(budget)
   const balance = getBalance(budgetTotal, monthTotal)
   const visibleSpends = spends.filter((spend) => isInPeriod(spend.date, activePeriod))
 
-  // Загружает траты из базы при открытии страницы и после «Повторить»
+  // Загружает траты и лимиты из базы при открытии страницы и после «Повторить»
   useEffect(() => {
     let isActive = true
 
-    fetchSpends().then((loadedSpends) => {
+    Promise.all([fetchSpends(), fetchBudget()]).then(([loadedSpends, loadedBudget]) => {
       if (isActive) {
         setSpends(loadedSpends ?? [])
-        setLoadStatus(loadedSpends === null ? 'error' : 'ready')
+        setBudget(loadedBudget ?? {})
+        setLoadStatus(loadedSpends === null || loadedBudget === null ? 'error' : 'ready')
       }
     })
 
@@ -43,7 +42,7 @@ function App(props) {
     }
   }, [loadAttempt])
 
-  // Загружает траты ещё раз после ошибки
+  // Загружает данные ещё раз после ошибки
   function retryLoad() {
     setLoadStatus('loading')
     setLoadAttempt(loadAttempt + 1)
@@ -72,9 +71,9 @@ function App(props) {
     return isDeleted
   }
 
-  // Сохраняет лимиты в браузере и показывает их; false — не сохранилось
-  function updateBudget(nextBudget) {
-    const isSaved = saveBudget(nextBudget)
+  // Сохраняет лимиты в базе и показывает их; false — не сохранилось
+  async function updateBudget(nextBudget) {
+    const isSaved = await saveBudget(props.userId, nextBudget)
 
     if (isSaved) {
       setBudget(nextBudget)
@@ -114,11 +113,6 @@ function App(props) {
               <AddSpendDialog onAdd={addSpend} />
             </div>
             <PeriodFilter activePeriod={activePeriod} onChange={setActivePeriod} />
-            {storedBudget.hasError && (
-              <p className="mb-4 text-destructive" role="alert">
-                Не удалось прочитать лимиты, сохранённые в браузере.
-              </p>
-            )}
             {visibleSpends.length === 0 ? (
               <p className="text-muted-foreground">
                 {spends.length === 0 ? 'Трат пока нет.' : 'За выбранный период трат нет.'}

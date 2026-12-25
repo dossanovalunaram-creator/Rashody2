@@ -14,19 +14,27 @@ import BudgetForm from './BudgetForm.jsx'
 function BudgetDialog(props) {
   const [isOpen, setIsOpen] = useState(false)
   const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
 
-  // Открывает или закрывает окно и убирает старую ошибку
+  // Открывает или закрывает окно и убирает старую ошибку; ждёт конца сохранения
   function handleOpenChange(nextIsOpen) {
-    setIsOpen(nextIsOpen)
-    setError('')
+    if (!isSaving) {
+      setIsOpen(nextIsOpen)
+      setError('')
+    }
   }
 
   // Передаёт лимиты в App; закрывает окно, если они сохранились
-  function handleSave(budget) {
-    if (props.onSave(budget)) {
-      handleOpenChange(false)
+  async function handleSave(budget) {
+    setIsSaving(true)
+    setError('')
+    const isSaved = await props.onSave(budget)
+    setIsSaving(false)
+
+    if (isSaved) {
+      setIsOpen(false)
     } else {
-      setError('Лимиты не сохранены. Разрешите браузеру хранить данные и попробуйте снова.')
+      setError('Лимиты не сохранены. Проверьте интернет и попробуйте снова.')
     }
   }
 
@@ -40,7 +48,7 @@ function BudgetDialog(props) {
           <DialogTitle>Лимиты на месяц</DialogTitle>
           <DialogDescription>Укажите сумму для каждой категории.</DialogDescription>
         </DialogHeader>
-        <BudgetForm budget={props.budget} onSave={handleSave} />
+        <BudgetForm budget={props.budget} isSaving={isSaving} onSave={handleSave} />
         {error !== '' && <p className="text-sm text-destructive" role="alert">{error}</p>}
       </DialogContent>
     </Dialog>
