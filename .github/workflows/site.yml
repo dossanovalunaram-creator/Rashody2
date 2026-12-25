@@ -1,0 +1,72 @@
+# Собирает новую страницу и публикует сайт на GitHub Pages после push в main
+name: Публикация сайта
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Одновременно публикуется только одна версия
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Сборка
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Проверить настройки Supabase
+        run: |
+          case "$VITE_SUPABASE_URL" in
+            https://*) ;;
+            *) echo "::error::Добавьте переменную VITE_SUPABASE_URL: Settings → Secrets and variables → Actions → Variables"; exit 1 ;;
+          esac
+          case "$VITE_SUPABASE_PUBLISHABLE_KEY" in
+            sb_publishable_*) ;;
+            *) echo "::error::В переменной VITE_SUPABASE_PUBLISHABLE_KEY нужен публичный ключ, он начинается с sb_publishable_"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Собрать новую страницу
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Сложить файлы сайта
+        run: |
+          mkdir -p site/app
+          cp index.html styles.css tailwind.css script.js site/
+          cp -r app/dist/. site/app/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Публикация
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
