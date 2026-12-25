@@ -5,6 +5,8 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Пути к файлам относительные: страница работает и в корне сайта, и в папке
+  base: './',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

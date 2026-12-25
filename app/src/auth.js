@@ -63,7 +63,7 @@ export async function signUp(email, password) {
   const { error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
-    options: { emailRedirectTo: window.location.origin },
+    options: { emailRedirectTo: window.location.origin + window.location.pathname },
   })
   const isTaken = error?.code === 'user_already_exists' || error?.code === 'email_exists'
 
