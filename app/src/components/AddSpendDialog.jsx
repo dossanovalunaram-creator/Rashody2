@@ -14,19 +14,29 @@ import SpendForm from './SpendForm.jsx'
 function AddSpendDialog(props) {
   const [isOpen, setIsOpen] = useState(false)
   const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [spendId, setSpendId] = useState('')
 
-  // Открывает или закрывает окно и убирает старую ошибку
+  // Открывает или закрывает окно и готовит номер новой траты; ждёт конца сохранения
   function handleOpenChange(nextIsOpen) {
-    setIsOpen(nextIsOpen)
-    setError('')
+    if (!isSaving) {
+      setIsOpen(nextIsOpen)
+      setError('')
+      setSpendId(crypto.randomUUID())
+    }
   }
 
   // Передаёт трату в App; закрывает окно, если трата сохранилась
-  function handleAdd(spend) {
-    if (props.onAdd(spend)) {
-      handleOpenChange(false)
+  async function handleAdd(spend) {
+    setIsSaving(true)
+    setError('')
+    const isSaved = await props.onAdd({ ...spend, id: spendId })
+    setIsSaving(false)
+
+    if (isSaved) {
+      setIsOpen(false)
     } else {
-      setError('Трата не сохранена. Разрешите браузеру хранить данные и попробуйте снова.')
+      setError('Трата не сохранена. Проверьте интернет и попробуйте снова.')
     }
   }
 
@@ -40,7 +50,7 @@ function AddSpendDialog(props) {
           <DialogTitle>Новая трата</DialogTitle>
           <DialogDescription>Заполните сумму, категорию и дату.</DialogDescription>
         </DialogHeader>
-        <SpendForm onAdd={handleAdd} />
+        <SpendForm isSaving={isSaving} onAdd={handleAdd} />
         {error !== '' && <p className="text-sm text-destructive" role="alert">{error}</p>}
       </DialogContent>
     </Dialog>

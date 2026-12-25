@@ -98,7 +98,7 @@ function SpendForm(props) {
           onChange={(event) => setComment(event.target.value)}
         />
       </FormField>
-      <Button type="submit">Добавить</Button>
+      <Button type="submit" disabled={props.isSaving}>{props.isSaving ? 'Сохраняем…' : 'Добавить'}</Button>
     </form>
   )
 }

@@ -42,11 +42,6 @@ export function loadSpends() {
   }
 }
 
-// Сохраняет траты в браузере; возвращает false, если браузер не разрешил
-export function saveSpends(spends) {
-  return saveValue(SPENDS_KEY, spends)
-}
-
 // Читает лимиты из браузера; если их нет или они испорчены — пустой объект
 export function loadBudget() {
   try {

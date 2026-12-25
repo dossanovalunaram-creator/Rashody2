@@ -44,6 +44,13 @@ export function getAuthErrors(email, password, isNewAccount) {
   return errors
 }
 
+// Проверяет сохранённый вход; true — он есть, но обновить его мешает связь
+export async function isSessionUnreachable() {
+  const { error } = await supabase.auth.getSession()
+
+  return error?.name === 'AuthRetryableFetchError'
+}
+
 // Входит по почте и паролю; возвращает текст ошибки или пустую строку
 export async function signIn(email, password) {
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })

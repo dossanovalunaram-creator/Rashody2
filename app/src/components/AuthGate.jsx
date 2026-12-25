@@ -1,12 +1,28 @@
 import { useEffect, useState } from 'react'
 import App from '../App.jsx'
 import AuthForm from './AuthForm.jsx'
+import LoadError from './LoadError.jsx'
+import { isSessionUnreachable } from '../auth.js'
 import { supabase } from '../supabase.js'
+
+const CHECK_LIMIT_MS = 8000
+
+// Перезагружает страницу: иначе Supabase минуту помнит прошлую неудачу
+function reloadPage() {
+  window.location.reload()
+}
 
 // Показывает страницу расходов вошедшему человеку, остальным — форму входа
 function AuthGate() {
   const [user, setUser] = useState(null)
   const [isChecking, setIsChecking] = useState(supabase !== null)
+  const [isUnreachable, setIsUnreachable] = useState(false)
+
+  // Узнаёт, нужна форма входа или вход сохранён, но нет связи
+  async function checkSession() {
+    setIsUnreachable(await isSessionUnreachable())
+    setIsChecking(false)
+  }
 
   // Следит за входом и выходом, пока страница открыта
   useEffect(() => {
@@ -14,12 +30,29 @@ function AuthGate() {
       return undefined
     }
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
+    // Без связи проверка длится около 30 секунд, поэтому сообщаем раньше
+    const timer = setTimeout(() => {
+      setIsUnreachable(true)
       setIsChecking(false)
+    }, CHECK_LIMIT_MS)
+
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      clearTimeout(timer)
+      setUser(session?.user ?? null)
+
+      if (event === 'INITIAL_SESSION' && session === null) {
+        // Внутри этого события Supabase вызывать нельзя, поэтому — сразу после него
+        setTimeout(checkSession, 0)
+      } else {
+        setIsUnreachable(false)
+        setIsChecking(false)
+      }
     })
 
-    return () => data.subscription.unsubscribe()
+    return () => {
+      clearTimeout(timer)
+      data.subscription.unsubscribe()
+    }
   }, [])
 
   if (user !== null) {
@@ -38,7 +71,8 @@ function AuthGate() {
         </p>
       )}
       {isChecking && <p className="text-muted-foreground">Проверяем вход…</p>}
-      {supabase !== null && !isChecking && <AuthForm />}
+      {!isChecking && isUnreachable && <LoadError onRetry={reloadPage} />}
+      {supabase !== null && !isChecking && !isUnreachable && <AuthForm />}
     </main>
   )
 }

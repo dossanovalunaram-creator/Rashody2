@@ -15,17 +15,25 @@ import {
 function DeleteSpendDialog(props) {
   const [isOpen, setIsOpen] = useState(false)
   const [error, setError] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
 
-  // Открывает или закрывает окно и убирает старую ошибку
+  // Открывает или закрывает окно и убирает старую ошибку; ждёт конца удаления
   function handleOpenChange(nextIsOpen) {
-    setIsOpen(nextIsOpen)
-    setError('')
+    if (!isDeleting) {
+      setIsOpen(nextIsOpen)
+      setError('')
+    }
   }
 
   // Просит App удалить трату; если не получилось, показывает ошибку
-  function handleDelete() {
-    if (!props.onDelete()) {
-      setError('Трата не удалена. Разрешите браузеру хранить данные и попробуйте снова.')
+  async function handleDelete() {
+    setIsDeleting(true)
+    setError('')
+    const isDeleted = await props.onDelete()
+    setIsDeleting(false)
+
+    if (!isDeleted) {
+      setError('Трата не удалена. Проверьте интернет и попробуйте снова.')
     }
   }
 
@@ -46,9 +54,11 @@ function DeleteSpendDialog(props) {
         {error !== '' && <p className="text-sm text-destructive" role="alert">{error}</p>}
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">Отмена</Button>
+            <Button variant="outline" disabled={isDeleting}>Отмена</Button>
           </DialogClose>
-          <Button variant="destructive" onClick={handleDelete}>Удалить</Button>
+          <Button variant="destructive" disabled={isDeleting} onClick={handleDelete}>
+            {isDeleting ? 'Удаляем…' : 'Удалить'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
