@@ -4,6 +4,7 @@ import { parseLocalDate } from './format.js'
 
 const SPENDS_KEY = 'rashody.expenses.v1'
 const BUDGET_KEY = 'rashody.budget.v1'
+const TRANSFER_KEY = 'rashody.transfer.v1'
 
 // Проверяет, что сохранённая трата целая и её можно показать
 function isStoredSpend(spend) {
@@ -42,5 +43,23 @@ export function loadBudget() {
     return { budget: isValid ? budget : {}, hasError: false }
   } catch {
     return { budget: {}, hasError: true }
+  }
+}
+
+// Проверяет, отвечал ли человек на предложение перенести данные из браузера
+export function isTransferAnswered() {
+  try {
+    return localStorage.getItem(TRANSFER_KEY) !== null
+  } catch {
+    return true
+  }
+}
+
+// Запоминает ответ, чтобы больше не предлагать перенос в этом браузере
+export function rememberTransferAnswer() {
+  try {
+    localStorage.setItem(TRANSFER_KEY, 'answered')
+  } catch {
+    // Браузер не разрешил запись: предложение появится снова, данные не пострадают
   }
 }

@@ -37,3 +37,13 @@ export async function saveBudget(userId, budget) {
 
   return !error
 }
+
+// Копирует лимиты из браузера, только если в базе их ещё нет; false — ошибка
+export async function copyBudget(userId, budget) {
+  const { error } = await supabase
+    .from('budgets')
+    .upsert({ user_id: userId, ...toRow(budget) }, { ignoreDuplicates: true })
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
+
+  return !error
+}

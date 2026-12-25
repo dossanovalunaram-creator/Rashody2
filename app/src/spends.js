@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js'
 
 const PAGE_SIZE = 1000
+const COPY_SIZE = 500
 const TIMEOUT_MS = 15000
 const COLUMNS = 'id, amount_cents, category, spent_on, comment, created_at'
 
@@ -84,4 +85,20 @@ export async function removeSpend(id) {
     .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
 
   return !error
+}
+
+// Копирует траты из браузера в базу частями; уже скопированные пропускает
+export async function copySpends(spends) {
+  let isCopied = true
+
+  for (let start = 0; isCopied && start < spends.length; start += COPY_SIZE) {
+    const { error } = await supabase
+      .from('spends')
+      .upsert(spends.slice(start, start + COPY_SIZE).map(toRow), { ignoreDuplicates: true })
+      .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
+
+    isCopied = !error
+  }
+
+  return isCopied
 }

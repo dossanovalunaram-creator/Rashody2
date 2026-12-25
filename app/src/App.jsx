@@ -6,11 +6,13 @@ import LoadError from './components/LoadError.jsx'
 import PeriodFilter from './components/PeriodFilter.jsx'
 import SpendCard from './components/SpendCard.jsx'
 import SummaryCard from './components/SummaryCard.jsx'
+import TransferOffer from './components/TransferOffer.jsx'
 import { getBalance, getBudgetTotal } from './budget.js'
 import { getCurrentMonthLabel } from './format.js'
 import { getMonthTotal, isInPeriod } from './period.js'
-import { fetchBudget, saveBudget } from './limits.js'
-import { fetchSpends, removeSpend, saveSpend } from './spends.js'
+import { copyBudget, fetchBudget, saveBudget } from './limits.js'
+import { copySpends, fetchSpends, removeSpend, saveSpend } from './spends.js'
+import { isTransferAnswered, loadBudget, loadSpends, rememberTransferAnswer } from './storage.js'
 import './App.css'
 
 // Главная страница: шапка, показатели месяца, список трат и бюджет
@@ -20,6 +22,11 @@ function App(props) {
   const [loadAttempt, setLoadAttempt] = useState(1)
   const [activePeriod, setActivePeriod] = useState('all')
   const [budget, setBudget] = useState({})
+  const [browserSpends] = useState(() => loadSpends().spends)
+  const [browserBudget] = useState(() => loadBudget().budget)
+  const [isAnswered, setIsAnswered] = useState(isTransferAnswered)
+  const canCopyBudget = Object.keys(browserBudget).length > 0 && Object.keys(budget).length === 0
+  const hasTransferOffer = !isAnswered && (browserSpends.length > 0 || canCopyBudget)
   const monthTotal = getMonthTotal(spends)
   const budgetTotal = getBudgetTotal(budget)
   const balance = getBalance(budgetTotal, monthTotal)
@@ -42,10 +49,30 @@ function App(props) {
     }
   }, [loadAttempt])
 
-  // Загружает данные ещё раз после ошибки
+  // Загружает данные ещё раз после ошибки или переноса
   function retryLoad() {
     setLoadStatus('loading')
     setLoadAttempt(loadAttempt + 1)
+  }
+
+  // Запоминает ответ и убирает предложение о переносе
+  function closeTransferOffer() {
+    rememberTransferAnswer()
+    setIsAnswered(true)
+  }
+
+  // Копирует траты и лимиты из браузера в базу; false — не получилось
+  async function transferData() {
+    const isCopied =
+      (await copySpends(browserSpends)) &&
+      (!canCopyBudget || (await copyBudget(props.userId, browserBudget)))
+
+    if (isCopied) {
+      closeTransferOffer()
+      retryLoad()
+    }
+
+    return isCopied
   }
 
   // Сохраняет трату в базе и показывает её первой; false — не сохранилось
@@ -97,6 +124,13 @@ function App(props) {
       {loadStatus === 'error' && <LoadError onRetry={retryLoad} />}
       {loadStatus === 'ready' && (
         <>
+          {hasTransferOffer && (
+            <TransferOffer
+              spendCount={browserSpends.length}
+              onTransfer={transferData}
+              onDecline={closeTransferOffer}
+            />
+          )}
           <section className="mb-8 grid gap-3 sm:grid-cols-3" aria-label="Главные показатели текущего месяца">
             <SummaryCard label="Потрачено" amountCents={monthTotal} note="За текущий месяц" />
             <SummaryCard label="Бюджет" amountCents={budgetTotal} note="Общий лимит" />
